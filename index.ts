@@ -1,5 +1,14 @@
 export * from './types';
-export { algorithms, pumps, sensors, devices, getDevice } from './catalog';
+export {
+	algorithms,
+	apps,
+	cloudAccounts,
+	devices,
+	getDevice,
+	pumps,
+	sensors,
+	serverTypes
+} from './catalog';
 export { getCountry, liveCountryCodes, countryRefs } from './countries';
 export { globalGroups } from './groups';
 export { combineCompat } from './rig';

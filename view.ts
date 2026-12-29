@@ -46,6 +46,8 @@ function resolve(listing: CountryListing): ResolvedBase {
 		compat: mergeCompat(device.compat, variant?.compat, listing.compat),
 		commercialAid: variant?.commercialAid ?? device.commercialAid,
 		pairsWith: variant?.pairsWith ?? device.pairsWith,
+		apps: variant?.apps ?? device.apps,
+		cloudAccounts: variant?.cloudAccounts ?? device.cloudAccounts,
 		image: device.image,
 		imageCredit: device.imageCredit,
 		imageLicence: device.imageLicence,
