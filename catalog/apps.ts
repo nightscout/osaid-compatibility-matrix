@@ -9,6 +9,11 @@ const AAPS_FOLLOWING = {
 	url: 'https://androidaps.readthedocs.io/en/latest/following-only.html'
 };
 const XDRIP4IOS = { label: 'xDrip4iOS user guide', url: 'https://xdrip4ios.readthedocs.io/en/latest/' };
+const ZUKKA = { label: 'Zukka on the App Store', url: 'https://apps.apple.com/us/app/zukka/id6743448282' };
+const ZUKKA_DIAB_NINJA = {
+	label: 'diab.ninja, Zukka',
+	url: 'https://diab.ninja/en/blog/zukka-xdrip-for-iphone-ios-apple-store/'
+};
 const EVERSENSE_COMPAT = {
 	label: 'Eversense compatibility',
 	url: 'https://global.eversensediabetes.com/compatibility/'
@@ -115,6 +120,34 @@ export const apps = [
 		sources: [
 			XDRIP4IOS,
 			{ label: 'xDrip4iOS, follower mode', url: 'https://xdrip4ios.readthedocs.io/en/latest/connect/follower/' }
+		]
+	},
+	{
+		id: 'zukka',
+		name: 'Zukka',
+		maker: 'Ihor Zhvanko',
+		roles: ['sensor', 'follower'],
+		platforms: ['iOS'],
+		reads: ['nightscout', 'libre', 'dexcom', 'carelink', 'medtrum'],
+		note: 'Based on xDrip4iOS, from the App Store.',
+		sources: [ZUKKA, ZUKKA_DIAB_NINJA]
+	},
+	{
+		id: 'spike',
+		name: 'Spike',
+		maker: 'Spike project',
+		roles: ['sensor', 'follower'],
+		platforms: ['iOS'],
+		reads: ['nightscout', 'dexcom'],
+		note: 'Not in the App Store. Each person signs and installs it.',
+		sources: [
+			{ label: 'Spike', url: 'https://spike-app.com/' },
+			{ label: 'Spike FAQ', url: 'https://spike-app.com/faq/' },
+			{ label: 'Spike, follower mode', url: 'https://github.com/SpikeApp/Spike/wiki/Spike-Follower-Mode' },
+			{
+				label: 'Spike, Dexcom Share follower mode',
+				url: 'https://github.com/SpikeApp/Spike/wiki/Dexcom-Share-Follower-Mode'
+			}
 		]
 	},
 	{

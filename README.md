@@ -41,7 +41,7 @@ A `Device` and its `Variant`s share one base, `DeviceProfile` — the overridabl
 
 ### Apps and accounts
 
-A sensor lists the phone apps that show its readings in `apps`, and a pump lists the accounts that its maker's app reports to in `cloudAccounts`. An app states its platforms and the servers it can read once, in `catalog/apps.ts`. An absent field, or an app that is not in the list, means that nobody has added a source yet. It does not mean that there is none.
+A sensor lists the phone apps that show its readings in `apps`, and a pump lists the accounts that its maker's app reports to in `cloudAccounts`. An app states its platforms and the servers it can read once, in `catalog/apps.ts`. An absent field, or an app that is not in the list, means that nobody has added a source yet. It does not mean that there is none. When an app gets the readings from another app and does not read the sensor, the `note` of the reference says so.
 
 ### Vendor-neutral extension slot
 

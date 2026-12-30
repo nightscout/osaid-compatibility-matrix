@@ -13,8 +13,25 @@ const AAPS_EVERSENSE = 'https://androidaps.readthedocs.io/en/latest/CompatibleCg
 const XDRIP4IOS = { label: 'xDrip4iOS, compatible sensors', url: 'https://xdrip4ios.readthedocs.io/en/latest/' };
 const JUGGLUCO = { label: 'Juggluco', url: 'https://www.juggluco.nl/Juggluco/index.html' };
 const XDRIP_G7 = { label: 'xDrip, G7, ONE+ or Stelo', url: 'https://navid200.github.io/xDrip/docs/Dexcom/G7.html' };
+const ZUKKA = { label: 'Zukka on the App Store', url: 'https://apps.apple.com/us/app/zukka/id6743448282' };
+const ZUKKA_DIAB_NINJA = {
+	label: 'diab.ninja, Zukka',
+	url: 'https://diab.ninja/en/blog/zukka-xdrip-for-iphone-ios-apple-store/'
+};
 const LIBRE_APP_AU = { label: 'Abbott Australia, Libre app FAQ', url: 'https://www.freestylelibre.com.au/libre-app-faqs' };
 const EVERSENSE_COMPAT = { label: 'Eversense compatibility', url: 'https://global.eversensediabetes.com/compatibility/' };
+
+const XDRIP_EVERSENSE = {
+	app: 'xdrip',
+	note: 'Reads the notifications of the Eversense app on the same phone. It does not read the transmitter.',
+	sources: [
+		{ label: 'AndroidAPS, Eversense', url: AAPS_EVERSENSE },
+		{
+			label: 'xDrip, the apps whose notifications it reads',
+			url: '`` https://github.com/NightscoutFoundation/xDrip/blob/c3c833a178e46cad3314f0af8088544e956bb124/app/src/main/java/com/eveningoutpost/dexdrip/services/UiBasedCollector.java' ``
+		}
+	]
+} as const satisfies DeviceApp;
 
 const LIBRE2_APPS = [
 	{ app: 'libre-app', sources: [LIBRE_APP_AU] },
@@ -25,6 +42,7 @@ const LIBRE2_APPS = [
 const LIBRE2_EU_APPS = [
 	{ app: 'libre-app', sources: [LIBRE_APP_AU] },
 	{ app: 'xdrip4ios', sources: [XDRIP4IOS] },
+	{ app: 'zukka', sources: [ZUKKA, ZUKKA_DIAB_NINJA] },
 	{ app: 'xdrip', sources: [{ label: 'AndroidAPS, FreeStyle Libre 2 and 2+', url: AAPS_LIBRE2 }] },
 	{ app: 'juggluco', sources: [JUGGLUCO] }
 ] as const satisfies readonly DeviceApp[];
@@ -56,6 +74,8 @@ export const sensors = [
 		apps: [
 			{ app: 'dexcom-g6-app', sources: [{ label: 'Dexcom G6 app compatibility', url: 'https://www.dexcom.com/en-us/compatibility/g6' }] },
 			{ app: 'xdrip4ios', sources: [XDRIP4IOS] },
+			{ app: 'zukka', sources: [ZUKKA] },
+			{ app: 'spike', sources: [{ label: 'Spike changelog, 2.2.4', url: 'https://github.com/SpikeApp/Spike/wiki/Changelog' }] },
 			{ app: 'xdrip', sources: [{ label: 'AndroidAPS, Dexcom G6', url: 'https://androidaps.readthedocs.io/en/latest/CompatibleCgms/DexcomG6.html' }] }
 		],
 		compat: {
@@ -80,6 +100,7 @@ export const sensors = [
 		apps: [
 			{ app: 'dexcom-g7-app', sources: [{ label: 'Dexcom G7 app compatibility', url: 'https://www.dexcom.com/en-us/compatibility/g7' }] },
 			{ app: 'xdrip4ios', sources: [XDRIP4IOS] },
+			{ app: 'zukka', sources: [ZUKKA] },
 			{ app: 'xdrip', sources: [XDRIP_G7] },
 			{ app: 'juggluco', sources: [JUGGLUCO] }
 		],
@@ -105,6 +126,7 @@ export const sensors = [
 		apps: [
 			{ app: 'dexcom-one-plus-app', sources: [{ label: 'Dexcom ONE+ app compatibility', url: 'https://www.dexcom.com/en-gb/compatibility/d1g7' }] },
 			{ app: 'xdrip4ios', sources: [XDRIP4IOS] },
+			{ app: 'zukka', sources: [ZUKKA] },
 			{ app: 'xdrip', sources: [XDRIP_G7] },
 			{ app: 'juggluco', sources: [JUGGLUCO] }
 		],
@@ -126,7 +148,7 @@ export const sensors = [
 		imageCredit: 'Image © Abbott (freestyle.abbott)',
 		blurb:
 			'A factory-calibrated glucose sensor worn on the upper arm for 14 days. It streams readings over Bluetooth Low Energy with optional high and low alarms, warms up in 60 minutes, and can also be read by NFC scan.',
-		apps: LIBRE2_APPS,
+		apps: [...LIBRE2_APPS, { app: 'zukka', note: 'A sensor from outside Europe needs version 7.4.0 or later.', sources: [ZUKKA] }],
 		specs: { Calibration: 'Factory', Wear: '14 days', Connectivity: 'Bluetooth LE + NFC', Warmup: '60 minutes' },
 		// Family default = the non-European build. The European build is a variant below.
 		compat: {
@@ -196,7 +218,12 @@ export const sensors = [
 		apps: [
 			{ app: 'libre-app', sources: [LIBRE_APP_AU] },
 			{ app: 'xdrip4ios', sources: [XDRIP4IOS] },
-			{ app: 'juggluco', sources: [JUGGLUCO] }
+			{ app: 'juggluco', sources: [JUGGLUCO] },
+			{
+				app: 'xdrip',
+				note: 'Gets the readings from Juggluco on the same phone. It does not read the sensor.',
+				sources: [{ label: 'AndroidAPS, FreeStyle Libre 3 and 3+', url: AAPS_LIBRE3 }]
+			}
 		],
 		compat: {
 			loop: { status: 'partial', note: 'Through LibreLinkUp, no on-phone direct route.', link: LOOP_CGM_FAQ },
@@ -275,7 +302,7 @@ export const sensors = [
 		blurb:
 			'An implanted continuous glucose monitor. A trained health professional inserts the sensor under the skin of the upper arm for up to 180 days, and a removable rechargeable smart transmitter worn over it reports a glucose value every 5 minutes over Bluetooth and vibrates on the body for alerts.',
 		specs: { Calibration: 'Daily fingerstick (twice daily for the first 21 days)', Wear: '180 days', Connectivity: 'Bluetooth LE', Warmup: '24 hours' },
-		apps: [{ app: 'eversense-e3-app', sources: [EVERSENSE_COMPAT] }],
+		apps: [{ app: 'eversense-e3-app', sources: [EVERSENSE_COMPAT] }, XDRIP_EVERSENSE],
 		compat: {
 			loop: { status: 'yes', note: 'Native, reads the smart transmitter. Loop 3.14.2 and later.', link: LOOP_CGM },
 			trio: { status: 'partial', note: 'Open beta, on the dev branch only.', link: TRIO_CGM },
@@ -294,7 +321,7 @@ export const sensors = [
 		blurb:
 			'An implanted continuous glucose monitor worn for a full year. A trained health professional inserts the sensor under the skin of the upper arm, and a removable rechargeable smart transmitter worn over it reports a glucose value every 5 minutes over Bluetooth and vibrates on the body for alerts. After the first 13 days it needs one fingerstick calibration a week.',
 		specs: { Calibration: 'Weekly fingerstick (daily for the first 13 days)', Wear: '365 days', Connectivity: 'Bluetooth LE', Warmup: '24 hours' },
-		apps: [{ app: 'eversense-365-app', sources: [EVERSENSE_COMPAT] }],
+		apps: [{ app: 'eversense-365-app', sources: [EVERSENSE_COMPAT] }, XDRIP_EVERSENSE],
 		compat: {
 			loop: { status: 'yes', note: 'Native, reads the smart transmitter. Loop 3.14.2 and later.', link: LOOP_CGM },
 			trio: { status: 'partial', note: 'Open beta, on the dev branch only.', link: TRIO_CGM },
