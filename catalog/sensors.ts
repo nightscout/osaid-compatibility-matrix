@@ -21,16 +21,15 @@ const ZUKKA_DIAB_NINJA = {
 const LIBRE_APP_AU = { label: 'Abbott Australia, Libre app FAQ', url: 'https://www.freestylelibre.com.au/libre-app-faqs' };
 const EVERSENSE_COMPAT = { label: 'Eversense compatibility', url: 'https://global.eversensediabetes.com/compatibility/' };
 
+const XDRIP_COMPANION_SRC = {
+	label: 'xDrip, the apps whose notifications it reads',
+	url: 'https://github.com/NightscoutFoundation/xDrip/blob/c3c833a178e46cad3314f0af8088544e956bb124/app/src/main/java/com/eveningoutpost/dexdrip/services/UiBasedCollector.java'
+};
+
 const XDRIP_EVERSENSE = {
 	app: 'xdrip',
 	note: 'Reads the notifications of the Eversense app on the same phone. It does not read the transmitter.',
-	sources: [
-		{ label: 'AndroidAPS, Eversense', url: AAPS_EVERSENSE },
-		{
-			label: 'xDrip, the apps whose notifications it reads',
-			url: 'https://github.com/NightscoutFoundation/xDrip/blob/c3c833a178e46cad3314f0af8088544e956bb124/app/src/main/java/com/eveningoutpost/dexdrip/services/UiBasedCollector.java'
-		}
-	]
+	sources: [{ label: 'AndroidAPS, Eversense', url: AAPS_EVERSENSE }, XDRIP_COMPANION_SRC]
 } as const satisfies DeviceApp;
 
 const LIBRE2_APPS = [
@@ -68,6 +67,7 @@ const AAPS_CGM_SRC = { label: 'AndroidAPS, compatible CGMs', url: `${AAPSDOCS}/G
 const AAPS_G6_SRC = { label: 'AndroidAPS, Dexcom G6 and ONE', url: `${AAPSDOCS}/CompatibleCgms/DexcomG6.md` };
 const AAPS_G7_SRC = { label: 'AndroidAPS, Dexcom G7, ONE+ and Stelo', url: `${AAPSDOCS}/CompatibleCgms/DexcomG7.md` };
 const AAPS_LIBRE2_SRC = { label: 'AndroidAPS, FreeStyle Libre 2 and 2+', url: `${AAPSDOCS}/CompatibleCgms/Libre2.md` };
+const AAPS_LIBRE2_XDRIP_SRC = { label: 'AndroidAPS, Libre 2 with xDrip+', url: `${AAPSDOCS}/CompatibleCgms/Libre2MinimalL00per.md` };
 const AAPS_LIBRE3_SRC = { label: 'AndroidAPS, FreeStyle Libre 3 and 3+', url: `${AAPSDOCS}/CompatibleCgms/Libre3.md` };
 const AAPS_JUGGLUCO_SRC = { label: 'AndroidAPS, Juggluco', url: `${AAPSDOCS}/CompatibleCgms/Juggluco.md` };
 const AAPS_EVERSENSE_SRC = { label: 'AndroidAPS, Eversense', url: `${AAPSDOCS}/CompatibleCgms/Eversense.md` };
@@ -104,6 +104,7 @@ const LOOP_LIBRE_LINKUP = {
 	server: 'libre',
 	through: ['xdrip4ios'],
 	release: 'released',
+	customBuild: true,
 	note: 'Needs a customized build of Loop, an own build of xDrip4iOS, and the internet.',
 	sources: [LOOP_FAQ_SRC]
 } as const satisfies CompatRoute;
@@ -113,19 +114,18 @@ const LOOP_LIBRE2_EU = [
 		from: 'device',
 		release: 'released',
 		since: '3.4',
-		note: 'Gen 1 sensors only.',
-		sources: [LOOP_CGM_SRC, LOOP_FAQ_SRC, LOOP_LIBRE_SRC],
+		note: 'Gen 1 sensors only. Serial numbers that start with 303 need Loop 3.14.14 or later.',
+		sources: [LOOP_CGM_SRC, LOOP_FAQ_SRC, LOOP_LIBRE_SRC, { label: 'LoopDocs, releases', url: `${LOOPDOCS}/version/releases.md` }],
 		cautions: LOOP_LIBRE_DEV.cautions
 	},
 	{ ...LOOP_LIBRE_DEV, note: 'Gen 1 and Gen 2 sensors. The first pairing of a Gen 2 sensor needs the internet.' }
 ] as const satisfies readonly CompatRoute[];
 
-/** The same as Libre 2, but a later release brought the newer European Libre 2 Plus sensors. */
+/** The same as Libre 2, but later releases brought the newer European Libre 2 Plus sensors. */
 const LOOP_LIBRE2_PLUS_EU = [
 	{
 		...LOOP_LIBRE2_EU[0],
-		since: '3.4.3',
-		sources: [LOOP_CGM_SRC, LOOP_LIBRE_SRC, { label: 'LoopDocs, Loop 3.4.3', url: `${LOOPDOCS}/version/releases.md#loop-v343` }]
+		note: 'Gen 1 sensors only. Newer sensors need a later release: 3.4.3, 3.6.4, and 3.14.14 for serial numbers that start with 303.'
 	},
 	LOOP_LIBRE2_EU[1]
 ] as const satisfies readonly CompatRoute[];
@@ -193,8 +193,8 @@ const TRIO_LIBRE2 = {
 const TRIO_LIBRE2_EU = {
 	from: 'device',
 	release: 'released',
-	note: 'Needs a paid Apple developer account.',
-	sources: [TRIO_CGM_SRC],
+	note: 'Serial numbers that start with 303 need Trio 1.1.0 or later. Needs a paid Apple developer account.',
+	sources: [TRIO_CGM_SRC, TRIO_1_1],
 	cautions: [TRIO_LIBRE2_CAUTION]
 } as const satisfies CompatRoute;
 
@@ -203,7 +203,7 @@ const TRIO_LIBRE2_EU = {
 const AAPS_DIRECT_G7 = {
 	from: 'device',
 	...AAPS_DEV,
-	note: 'A new sensor needs pairing certificates that AndroidAPS does not contain. The person scans them once as a QR code.',
+	note: 'A new sensor needs pairing certificates that AndroidAPS does not contain. The person scans them once as a QR code. The project has run the current version of the driver only against an emulator.',
 	sources: [
 		{
 			label: 'AndroidAPS dev41, Dexcom G7 and ONE+ source',
@@ -212,6 +212,10 @@ const AAPS_DIRECT_G7 = {
 		{
 			label: 'AndroidAPS dev41, pairing certificates',
 			url: `${AAPS_DEV41}/plugins/source/dexcomg7/src/androidMain/res/values/strings.xml#L208`
+		},
+		{
+			label: 'AndroidAPS dev41, test notes for Dexcom G7 and ONE+',
+			url: `${AAPS_DEV41}/_docs/CGM_DRIVER_ACCEPTANCE.md#L273-L274`
 		},
 		AAPS_DEV_VERSION
 	],
@@ -297,6 +301,7 @@ const AAPS_JUGGLUCO_G7 = {
 	from: 'app',
 	through: ['juggluco'],
 	release: 'released',
+	note: 'Needs Juggluco 9.0 or later.',
 	sources: [AAPS_CGM_SRC, AAPS_G7_SRC],
 	cautions: [
 		{
@@ -318,7 +323,19 @@ const AAPS_LIBRE2_EU = [
 		through: ['xdrip'],
 		release: 'released',
 		note: 'xDrip+ connects to European sensors only.',
-		sources: [AAPS_CGM_SRC, AAPS_LIBRE2_SRC]
+		sources: [AAPS_CGM_SRC, AAPS_LIBRE2_SRC],
+		cautions: [
+			{
+				affects: ['maker-app'],
+				text: 'The Libre app is closed or uninstalled after the start of the sensor, because it can take over the Bluetooth connection.',
+				sources: [AAPS_LIBRE2_XDRIP_SRC]
+			},
+			{
+				affects: ['maker-sharing'],
+				text: 'LibreView gets no readings automatically.',
+				sources: [AAPS_LIBRE2_XDRIP_SRC]
+			}
+		]
 	},
 	...AAPS_JUGGLUCO_LIBRE2,
 	AAPS_DIRECT_LIBRE2
@@ -330,8 +347,15 @@ const AAPS_LIBRE3_CAUTION = {
 	sources: [AAPS_LIBRE3_SRC]
 } as const satisfies Caution;
 
-const ESEL_NOTE =
-	'ESEL reads the notifications of this app, or gets the readings from a patched copy of it. The source in AndroidAPS is MM640g.';
+const ESEL_NOTE = 'ESEL reads the notifications of this app. The source in AndroidAPS is MM640g.';
+const ESEL_SRC = {
+	label: 'ESEL, the apps whose notifications it reads',
+	url: 'https://github.com/BernhardRo/Esel/blob/059c4c57e6a1389a4180e60aa38485d3da2c744d/app/src/main/java/esel/esel/esel/datareader/EsNotificationListener.java#L30-L34'
+};
+const ESEL_PATCHED_SRC = {
+	label: 'ESEL, the patched app that it reads',
+	url: 'https://github.com/BernhardRo/Esel/blob/059c4c57e6a1389a4180e60aa38485d3da2c744d/app/src/main/java/esel/esel/esel/datareader/Datareader.java#L27-L28'
+};
 
 /**
  * Global CGM catalog. As with pumps, open-source support is a software fact
@@ -408,7 +432,8 @@ export const sensors = [
 				note: 'Via BYODA, xDrip+ or the Notification Reader.',
 				link: AAPS_CGM,
 				routes: [
-					{ from: 'app', through: ['byoda'], release: 'released', sources: [AAPS_CGM_SRC, AAPS_G6_SRC] },
+					{ from: 'app', through: ['byoda'], release: 'released', sources: [AAPS_CGM_SRC, AAPS_G6_SRC], cautions: [{ affects: ['maker-app'], text: 'The original Dexcom app is uninstalled.', sources: [AAPS_G6_SRC] }] },
+					{ from: 'app', through: ['byoda', 'xdrip'], release: 'released', sources: [AAPS_G6_SRC], cautions: [{ affects: ['maker-app'], text: 'The original Dexcom app is uninstalled.', sources: [AAPS_G6_SRC] }] },
 					{
 						from: 'app',
 						through: ['xdrip'],
@@ -472,9 +497,10 @@ export const sensors = [
 				note: 'Via BYODA, xDrip+, Juggluco or the Notification Reader.',
 				link: AAPS_G7,
 				routes: [
-					{ from: 'app', through: ['byoda'], release: 'released', sources: [AAPS_CGM_SRC, AAPS_G7_SRC] },
+					{ from: 'app', through: ['byoda'], release: 'released', sources: [AAPS_CGM_SRC, AAPS_G7_SRC], cautions: [{ affects: ['maker-app'], text: 'The original Dexcom app is uninstalled.', sources: [AAPS_G7_SRC] }] },
 					AAPS_XDRIP_G7,
 					AAPS_JUGGLUCO_G7,
+					{ ...AAPS_JUGGLUCO_G7, through: ['juggluco', 'xdrip'], sources: [AAPS_JUGGLUCO_SRC, AAPS_G7_SRC] },
 					{ from: 'app', through: ['dexcom-g7-app', 'xdrip'], release: 'released', note: XDRIP_COMPANION, sources: [AAPS_G7_SRC] },
 					{ from: 'app', through: ['dexcom-g7-app'], release: 'released', note: NOTIFICATION_READER, sources: [AAPS_CGM_SRC, AAPS_G7_SRC] },
 					AAPS_DIRECT_G7
@@ -764,7 +790,7 @@ export const sensors = [
 		compat: {
 			loop: { status: 'no', note: 'Closed system.', link: LOOP_CGM },
 			trio: { status: 'no', note: 'Closed system.', link: TRIO_CGM },
-			aaps: { status: 'no', note: 'Not accessible to DIY systems.', link: AAPS_CGM }
+			aaps: { status: 'no', note: 'AndroidAPS does not name this sensor in its list.', link: AAPS_CGM }
 		},
 		sources: [{ label: 'Medtronic Australia, NDSS', url: 'https://www.medtronic-diabetes.com.au/ndss' }]
 	},
@@ -791,7 +817,7 @@ export const sensors = [
 		compat: {
 			loop: { status: 'no', note: 'Closed system.', link: LOOP_CGM },
 			trio: { status: 'no', note: 'Closed system.', link: TRIO_CGM },
-			aaps: { status: 'no', note: 'Not accessible to DIY systems.', link: AAPS_CGM }
+			aaps: { status: 'no', note: 'AndroidAPS does not name this sensor in its list.', link: AAPS_CGM }
 		},
 		sources: [
 			{
@@ -833,9 +859,24 @@ export const sensors = [
 			aaps: {
 				status: 'yes',
 				note: 'Via ESEL or xDrip+.',
+				// No Notification Reader here: the AndroidAPS page for Eversense names only the Eversense 365 app for it.
 				link: AAPS_EVERSENSE,
 				routes: [
-					{ from: 'app', through: ['eversense-e3-app', 'esel'], release: 'released', note: ESEL_NOTE, sources: [AAPS_CGM_SRC, AAPS_EVERSENSE_SRC] },
+					{ from: 'app', through: ['eversense-e3-app', 'esel'], release: 'released', note: ESEL_NOTE, sources: [AAPS_EVERSENSE_SRC, ESEL_SRC] },
+					{
+						from: 'app',
+						through: ['esel'],
+						release: 'released',
+						note: 'With a patched copy of the Eversense app, which reads the transmitter. ESEL gets the readings from that copy. The source in AndroidAPS is MM640g.',
+						sources: [AAPS_EVERSENSE_SRC, ESEL_PATCHED_SRC],
+						cautions: [
+							{
+								affects: ['maker-app'],
+								text: 'The Eversense app is uninstalled before the patched copy is installed. Its local history older than one week is lost.',
+								sources: [AAPS_EVERSENSE_SRC]
+							}
+						]
+					},
 					{ from: 'app', through: ['eversense-e3-app', 'xdrip'], release: 'released', note: XDRIP_COMPANION, sources: [AAPS_CGM_SRC, AAPS_EVERSENSE_SRC] },
 					{ ...AAPS_DIRECT_EVERSENSE, note: 'The test notes of the project name no real E3.', sources: [...AAPS_DIRECT_EVERSENSE.sources, { label: 'AndroidAPS dev41, test notes for Eversense', url: `${AAPS_DEV41}/_docs/CGM_DRIVER_ACCEPTANCE.md#L258-L260` }] }
 				]
@@ -854,7 +895,10 @@ export const sensors = [
 		blurb:
 			'An implanted continuous glucose monitor worn for a full year. A trained health professional inserts the sensor under the skin of the upper arm, and a removable rechargeable smart transmitter worn over it reports a glucose value every 5 minutes over Bluetooth and vibrates on the body for alerts. After the first 13 days it needs one fingerstick calibration a week.',
 		specs: { Calibration: 'Weekly fingerstick (daily for the first 13 days)', Wear: '365 days', Connectivity: 'Bluetooth LE', Warmup: '24 hours' },
-		apps: [{ app: 'eversense-365-app', sources: [EVERSENSE_COMPAT] }, XDRIP_EVERSENSE],
+		apps: [{ app: 'eversense-365-app', sources: [EVERSENSE_COMPAT] }, {
+			...XDRIP_EVERSENSE,
+			note: 'Reads the notifications of the Eversense app on the same phone. It does not read the transmitter. Its code names only the US version of the Eversense 365 app.'
+		}],
 		compat: {
 			loop: {
 				status: 'yes',
@@ -882,10 +926,10 @@ export const sensors = [
 				note: 'Via ESEL, xDrip+ or the Notification Reader.',
 				link: AAPS_EVERSENSE,
 				routes: [
-					{ from: 'app', through: ['eversense-365-app', 'esel'], release: 'released', note: ESEL_NOTE, sources: [AAPS_CGM_SRC, AAPS_EVERSENSE_SRC] },
-					{ from: 'app', through: ['eversense-365-app', 'xdrip'], release: 'released', note: XDRIP_COMPANION, sources: [AAPS_CGM_SRC, AAPS_EVERSENSE_SRC] },
+					{ from: 'app', through: ['eversense-365-app', 'esel'], release: 'released', note: ESEL_NOTE, sources: [AAPS_EVERSENSE_SRC, ESEL_SRC] },
+					{ from: 'app', through: ['eversense-365-app', 'xdrip'], release: 'released', note: 'xDrip+ reads the notifications of this app (Companion App). Its code names only the US version of the app.', sources: [AAPS_EVERSENSE_SRC, XDRIP_COMPANION_SRC] },
 					{ from: 'app', through: ['eversense-365-app'], release: 'released', note: NOTIFICATION_READER, sources: [AAPS_CGM_SRC, AAPS_EVERSENSE_SRC] },
-					{ ...AAPS_DIRECT_EVERSENSE, note: 'The first registration needs an Eversense account and the internet.' }
+					{ ...AAPS_DIRECT_EVERSENSE, note: 'The first registration needs an Eversense account and the internet. The test notes name a real sensor only with an iPhone, and no readings on Android.', sources: [...AAPS_DIRECT_EVERSENSE.sources, { label: 'AndroidAPS dev41, test notes for Eversense', url: `${AAPS_DEV41}/_docs/CGM_DRIVER_ACCEPTANCE.md#L259-L262` }] }
 				]
 			}
 		},

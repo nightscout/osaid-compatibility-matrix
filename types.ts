@@ -32,7 +32,7 @@ export type CompatStatus = 'yes' | 'partial' | 'planned' | 'no';
 
 /** What the maker's side loses when a route is in use. */
 export type CautionEffect =
-	/** The maker's app cannot use the sensor at the same time, or at all. */
+	/** The maker's app cannot use the sensor or pump at the same time, or at all. */
 	| 'maker-app'
 	/** The alarms of the maker's app do not reach the person. */
 	| 'maker-alarms'
@@ -72,6 +72,8 @@ export type RouteRelease =
 /** One way in which an AID app works with a device. */
 export type CompatRoute = RouteOrigin &
 	RouteRelease & {
+		/** The person has to change the code of the released AID app for this. No release has it as it is. */
+		customBuild?: boolean;
 		note?: string;
 		cautions?: readonly Caution[];
 		/** They say that this app works with this device in this way. */
@@ -120,7 +122,7 @@ export interface ImageLicence {
 
 export type AppPlatform = 'iOS' | 'Android' | 'macOS' | 'Standalone display';
 
-/** 'sensor' reads a sensor or its pump, 'follower' reads a server, 'display' is a device of its own. */
+/** 'sensor' reads a sensor or its pump, or passes their readings on from another app, 'follower' reads a server, 'display' is a device of its own. */
 export type AppRole = 'sensor' | 'follower' | 'display';
 
 /** An app or a display that shows glucose. See catalog/apps.ts. */

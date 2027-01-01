@@ -11,14 +11,18 @@ const AAPS_DANAR = 'https://androidaps.readthedocs.io/en/latest/CompatiblePumps/
 const AAPS_INSIGHT = 'https://androidaps.readthedocs.io/en/latest/CompatiblePumps/Accu-Chek-Insight-Pump.html';
 const AAPS_EROS = 'https://androidaps.readthedocs.io/en/latest/CompatiblePumps/OmnipodEros.html';
 const AAPS_FUTURE =
-	'https://androidaps.readthedocs.io/en/latest/Getting-Started/Future-possible-Pump-Drivers.html';
+	'https://androidaps.readthedocs.io/en/latest/CompatiblePumps/Future-possible-Pump-Drivers.html';
 
 // The pages and code that the routes cite, pinned to the commit that was read.
 const LOOPDOCS = 'https://github.com/LoopKit/loopdocs/blob/3017063689a10cc4d7ef1160ccb475404a9bb863/docs';
 const LOOP_PUMP_SRC = { label: 'LoopDocs, compatible pumps', url: `${LOOPDOCS}/intro/pump.md` };
+const TRIO_MOBI_SRC = {
+	label: 'Trio docs, Tandem Mobi',
+	url: 'https://github.com/nightscout/trio-docs/blob/eab7471e38b58d1dc9649c20cbf83788309db395/docs/install/build/requirements/devices/pump.md#tandem-mobi'
+};
 const LOOP_VERSIONS = `${LOOPDOCS}/version/development.md`;
 
-/** Loop runs the DANA pumps itself since this release. */
+/** In the releases again since 3.14.15. Loop 3.8.0 had it too, and it was removed again. */
 const LOOP_DANA_ROUTE = {
 	from: 'device',
 	release: 'released',
@@ -435,6 +439,13 @@ export const pumps = [
 						release: 'development',
 						build: { branch: 'dev', version: '3.17.0' },
 						note: 'Control-IQ on the pump is turned off.',
+						cautions: [
+							{
+								affects: ['maker-app'],
+								text: 'The Tandem Mobi app and Loop cannot both control the pump.',
+								sources: [LOOP_PUMP_SRC]
+							}
+						],
 						sources: [LOOP_PUMP_SRC, { label: 'LoopDocs, status for Tandem Mobi support', url: `${LOOP_VERSIONS}#status-for-tandem-mobi-support` }]
 					}
 				]
@@ -449,11 +460,15 @@ export const pumps = [
 						release: 'released',
 						since: '1.1.0',
 						note: 'Control-IQ on the pump is turned off.',
-						sources: [
+						cautions: [
 							{
-								label: 'Trio docs, Tandem Mobi',
-								url: 'https://github.com/nightscout/trio-docs/blob/eab7471e38b58d1dc9649c20cbf83788309db395/docs/install/build/requirements/devices/pump.md#tandem-mobi'
-							},
+								affects: ['maker-app'],
+								text: 'The pump is unpaired from any other app, including the one from Tandem, before it is paired with Trio.',
+								sources: [TRIO_MOBI_SRC]
+							}
+						],
+						sources: [
+							TRIO_MOBI_SRC,
 							{ label: 'Trio 1.1.0 release notes', url: 'https://github.com/nightscout/Trio/releases/tag/v1.1.0' }
 						]
 					}
