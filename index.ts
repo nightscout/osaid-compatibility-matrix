@@ -5,6 +5,7 @@ export {
 	cloudAccounts,
 	devices,
 	getDevice,
+	otherAidApps,
 	pumps,
 	sensors,
 	serverTypes

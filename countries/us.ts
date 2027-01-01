@@ -15,7 +15,7 @@ import type { Country } from '../types';
  * wording at the linked source before relying on it.
  *
  * US-specific traps encoded here: the FreeStyle Libre sensors sold in the US are
- * the NON-European build, read on Android through Juggluco rather than paired
+ * the NON-European build, which xDrip+ and released Loop do not pair with
  * directly, so the bare catalog ids (libre2, libre2-plus) are referenced, not
  * the `:eu` variants. Omnipod 5 pairs with Dexcom G6/G7 and, in the US, the
  * FreeStyle Libre 2 Plus and 3 Plus.
@@ -53,7 +53,7 @@ export const us: Country = {
 		// Sensors
 		{ ref: 'dexcom-g7', availability: 'available', availabilityNote: 'The mainstream Dexcom sensor in the US, dispensed through the pharmacy benefit.', subsidy: ['commercial-insurance', 'medicare', 'medicaid'] },
 		{ ref: 'dexcom-g6', availability: 'limited', availabilityNote: 'Being discontinued in favour of the Dexcom G7.', subsidy: ['commercial-insurance', 'medicare', 'medicaid'] },
-		{ ref: 'libre2-plus', availability: 'available', availabilityNote: 'The US build, read on Android through Juggluco rather than paired directly. Integrates with Omnipod 5. The t:slim X2 stopped pairing with it on 30 June 2026.', subsidy: ['commercial-insurance', 'medicare', 'medicaid'] },
+		{ ref: 'libre2-plus', availability: 'available', availabilityNote: 'The US build. xDrip+ and released Loop do not pair with it directly. Integrates with Omnipod 5. The t:slim X2 stopped pairing with it on 30 June 2026.', subsidy: ['commercial-insurance', 'medicare', 'medicaid'] },
 		{ ref: 'libre3-plus', availability: 'available', availabilityNote: 'Abbott’s 15-day sensor, widely dispensed through the pharmacy benefit. Integrates with the t:slim X2, Omnipod 5 and twiist.', subsidy: ['commercial-insurance', 'medicare', 'medicaid'] },
 		{ ref: 'libre2', availability: 'limited', availabilityNote: 'The US 14-day build, read on Android through Juggluco. Being superseded by the FreeStyle Libre 2 Plus and 3 Plus.' },
 		{ ref: 'guardian-4', availability: 'available', availabilityNote: 'Used with the MiniMed 780G.', subsidy: ['commercial-insurance', 'medicare', 'medicaid'] },

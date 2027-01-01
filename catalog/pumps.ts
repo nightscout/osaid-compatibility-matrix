@@ -1,10 +1,9 @@
-import type { Device } from '../types';
+import type { CompatRoute, Device } from '../types';
 
 // Authoritative open-source project docs, reused as per-pairing citations.
-const LOOP_PUMP = 'https://loopkit.github.io/loopdocs/build/pump/';
+const LOOP_PUMP = 'https://loopkit.github.io/loopdocs/intro/pump/';
 const LOOP_OMNIPOD = 'https://loopkit.github.io/loopdocs/faqs/omnipod-faqs/';
 const OMNIPOD_FIVE_OSS = 'https://nightscout.github.io/omnipod-five/';
-const LOOP_DANA = 'https://loopkit.github.io/loopdocs/troubleshooting/dana-faq/';
 const TRIO_PUMP = 'https://triodocs.org/install/build/requirements/devices/pump/';
 const AAPS_PUMPS = 'https://androidaps.readthedocs.io/en/latest/Getting-Started/CompatiblePumps.html';
 const AAPS_DANA = 'https://androidaps.readthedocs.io/en/latest/CompatiblePumps/DanaRS-Insulin-Pump.html';
@@ -13,6 +12,19 @@ const AAPS_INSIGHT = 'https://androidaps.readthedocs.io/en/latest/CompatiblePump
 const AAPS_EROS = 'https://androidaps.readthedocs.io/en/latest/CompatiblePumps/OmnipodEros.html';
 const AAPS_FUTURE =
 	'https://androidaps.readthedocs.io/en/latest/Getting-Started/Future-possible-Pump-Drivers.html';
+
+// The pages and code that the routes cite, pinned to the commit that was read.
+const LOOPDOCS = 'https://github.com/LoopKit/loopdocs/blob/3017063689a10cc4d7ef1160ccb475404a9bb863/docs';
+const LOOP_PUMP_SRC = { label: 'LoopDocs, compatible pumps', url: `${LOOPDOCS}/intro/pump.md` };
+const LOOP_VERSIONS = `${LOOPDOCS}/version/development.md`;
+
+/** Loop runs the DANA pumps itself since this release. */
+const LOOP_DANA_ROUTE = {
+	from: 'device',
+	release: 'released',
+	since: '3.14.15',
+	sources: [LOOP_PUMP_SRC, { label: 'LoopDocs, status for Dana support', url: `${LOOP_VERSIONS}#status-for-dana-support` }]
+} as const satisfies CompatRoute;
 
 const MYLIFE_CLOUD_END = {
 	label: 'mylife Cloud phase-out',
@@ -117,7 +129,28 @@ export const pumps = [
 		compat: {
 			loop: { status: 'yes', link: OMNIPOD_FIVE_OSS },
 			trio: { status: 'yes', link: OMNIPOD_FIVE_OSS },
-			aaps: { status: 'planned', note: 'In development, not yet released.', link: AAPS_FUTURE }
+			aaps: {
+				status: 'planned',
+				note: 'In development, not yet released.',
+				link: AAPS_FUTURE,
+				routes: [
+					{
+						from: 'device',
+						release: 'development',
+						build: { branch: 'dev41', version: '4.1.0-dev-a' },
+						sources: [
+							{
+								label: 'AndroidAPS, Omnipod 5',
+								url: 'https://github.com/openaps/AndroidAPSdocs/blob/78a7fa1ebd8a7d59d2871bf003a80447350b44b4/docs/EN/CompatiblePumps/Omnipod5.md'
+							},
+							{
+								label: 'AndroidAPS dev41, Omnipod 5 driver',
+								url: 'https://github.com/nightscout/AndroidAPS/tree/55e21a2a17c45fd59d5ccfce5fe322cd2d907e5a/pump/omnipod/omnipod5'
+							}
+						]
+					}
+				]
+			}
 		},
 		variants: [
 			{ id: 'g6', name: 'with Dexcom G6', pairsWith: ['dexcom-g6'] },
@@ -156,7 +189,7 @@ export const pumps = [
 		specs: { Connectivity: 'Bluetooth LE', Reservoir: '300 U (3.0 mL)', Format: 'Tubed' },
 		commercialAid: 'CamAPS FX',
 		compat: {
-			loop: { status: 'partial', note: 'Supported on an experimental Loop feature branch.', link: LOOP_DANA },
+			loop: { status: 'yes', note: 'Native Bluetooth driver, Loop 3.14.15 and later.', link: LOOP_PUMP, routes: [LOOP_DANA_ROUTE] },
 			trio: { status: 'yes', note: 'Built-in Bluetooth, no bridge needed.', link: `${TRIO_PUMP}#dana-i` },
 			aaps: { status: 'yes', note: 'Reference pump with a native Bluetooth driver.', link: AAPS_DANA }
 		},
@@ -175,7 +208,7 @@ export const pumps = [
 		specs: { Connectivity: 'Bluetooth LE', Reservoir: '300 U (3.0 mL)', Format: 'Tubed' },
 		commercialAid: 'CamAPS FX',
 		compat: {
-			loop: { status: 'partial', note: 'Experimental branch, DanaRS v3 firmware only.', link: LOOP_DANA },
+			loop: { status: 'partial', note: 'DanaRS v3 firmware only, Loop 3.14.15 and later.', link: LOOP_PUMP, routes: [LOOP_DANA_ROUTE] },
 			trio: { status: 'partial', note: 'DanaRS v3 firmware only.', link: `${TRIO_PUMP}#danars` },
 			aaps: { status: 'yes', note: 'Native Bluetooth driver.', link: AAPS_DANA }
 		},
@@ -392,8 +425,40 @@ export const pumps = [
 			{ account: 'tandem-source', via: 'Tandem Mobi mobile app', sources: [{ label: 'Tandem mobile apps', url: 'https://www.tandemdiabetes.com/products/software-apps/mobile-apps' }] }
 		],
 		compat: {
-			loop: { status: 'no', note: 'No Loop driver.' },
-			trio: { status: 'planned', note: 'In early development, not released.', link: `${TRIO_PUMP}#tandem-mobi` },
+			loop: {
+				status: 'planned',
+				note: 'Open beta on the dev branch, not released.',
+				link: LOOP_PUMP,
+				routes: [
+					{
+						from: 'device',
+						release: 'development',
+						build: { branch: 'dev', version: '3.17.0' },
+						note: 'Control-IQ on the pump is turned off.',
+						sources: [LOOP_PUMP_SRC, { label: 'LoopDocs, status for Tandem Mobi support', url: `${LOOP_VERSIONS}#status-for-tandem-mobi-support` }]
+					}
+				]
+			},
+			trio: {
+				status: 'yes',
+				note: 'Native Bluetooth driver, Trio 1.1.0 and later. Less real-world use than the other pump drivers.',
+				link: `${TRIO_PUMP}#tandem-mobi`,
+				routes: [
+					{
+						from: 'device',
+						release: 'released',
+						since: '1.1.0',
+						note: 'Control-IQ on the pump is turned off.',
+						sources: [
+							{
+								label: 'Trio docs, Tandem Mobi',
+								url: 'https://github.com/nightscout/trio-docs/blob/eab7471e38b58d1dc9649c20cbf83788309db395/docs/install/build/requirements/devices/pump.md#tandem-mobi'
+							},
+							{ label: 'Trio 1.1.0 release notes', url: 'https://github.com/nightscout/Trio/releases/tag/v1.1.0' }
+						]
+					}
+				]
+			},
 			aaps: { status: 'planned', note: 'Driver in development, not released.', link: AAPS_FUTURE }
 		},
 		sources: [
@@ -513,7 +578,19 @@ export const pumps = [
 			}
 		],
 		compat: {
-			loop: { status: 'no', note: 'No Loop driver.' },
+			loop: {
+				status: 'yes',
+				note: 'Native Bluetooth driver, both the 200 U and 300 U versions. Loop 3.14.2 and later.',
+				link: LOOP_PUMP,
+				routes: [
+					{
+						from: 'device',
+						release: 'released',
+						since: '3.14.2',
+						sources: [LOOP_PUMP_SRC, { label: 'LoopDocs, status for Medtrum support', url: `${LOOP_VERSIONS}#status-for-medtrum-support` }]
+					}
+				]
+			},
 			trio: { status: 'yes', note: 'Supported in Trio 0.7 and later over Bluetooth, both the 200 U and 300 U versions.', link: `${TRIO_PUMP}#medtrum-nano` },
 			aaps: { status: 'yes', note: 'Native Bluetooth driver, both the Nano and 300 U versions.', link: AAPS_PUMPS }
 		},

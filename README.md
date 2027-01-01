@@ -18,6 +18,7 @@ catalog/algorithms.ts   the matrix columns (Loop, Trio, AndroidAPS)
 catalog/pumps.ts        global pump catalog
 catalog/sensors.ts      global CGM catalog
 catalog/apps.ts         apps and displays that show glucose, and the servers they read
+catalog/other-aid-apps.ts  AID apps that are not matrix columns, and the pumps they run
 catalog/servers.ts      the kinds of server an app can read
 catalog/cloud-accounts.ts  the accounts a pump maker's app reports to
 countries/au.ts …       per-country overlays
@@ -33,6 +34,7 @@ The id unions are computed from the catalog with `as const satisfies`, so the ty
 
 - `AlgorithmId` is exactly the ids in `catalog/algorithms.ts`.
 - `DeviceId` is exactly the ids in the pump + sensor catalogs.
+- A route can only name an `AppId` or `ServerTypeId` that exists, and a route in development must name its build.
 - `AppId`, `ServerTypeId` and `CloudAccountId` are exactly the ids in `catalog/apps.ts`, `catalog/servers.ts` and `catalog/cloud-accounts.ts`.
 - `Compat` is keyed by `AlgorithmId`, so a typo'd algorithm key is a **compile error**.
 - A country listing `ref` is typed `DeviceId | \`${DeviceId}:${variant}\``, so a reference to a device that doesn't exist won't compile.
@@ -42,6 +44,28 @@ A `Device` and its `Variant`s share one base, `DeviceProfile` — the overridabl
 ### Apps and accounts
 
 A sensor lists the phone apps that show its readings in `apps`, and a pump lists the accounts that its maker's app reports to in `cloudAccounts`. An app states its platforms and the servers it can read once, in `catalog/apps.ts`. An absent field, or an app that is not in the list, means that nobody has added a source yet. It does not mean that there is none. When an app gets the readings from another app and does not read the sensor, the `note` of the reference says so.
+
+### Routes: who reads the sensor, and is it released
+
+A `CompatEntry` has a `status` and can have `routes`. Each route is one way to use the device with that app:
+
+- **`from`** says where the readings come from. `'device'`: the AID app talks to the sensor itself (for a pump: to the pump). `'app'`: another app on the same phone runs the sensor, and `through` names it. `'server'`: the readings come over the internet, `server` names the kind, and `through` names the app that fetches them, if one does.
+- **`through`** on an `'app'` route is in the order of the readings. The first app reads the sensor, and the last one is the one that the AID app gets the readings from. `['juggluco', 'xdrip']` means that Juggluco reads the sensor and xDrip+ passes the readings on. When the AID app listens beside the maker's app, and that app must be there, the route is also `'app'`.
+- **`release`** is `'released'` or `'development'`. A route in development names its `build` (branch and version). `since` is the first release that has a released route, where it is recorded.
+- **`cautions`** say what stops when the route is in use, each with its source. `affects` is for a program: `'maker-app'` (the maker's app cannot use the sensor at the same time, or at all), `'maker-alarms'` (its alarms do not reach the person), `'maker-sharing'` (its follower app or cloud gets no readings).
+- **`sources`** is required on a route and on a caution. Pin a source on GitHub to a commit.
+
+`status` describes the released app only. When support is only in development, it is `'planned'`, and the route says where it is. So a consumer that shows released support filters on `release === 'released'`:
+
+```ts
+const routes = sensor.compat.aaps?.routes?.filter((r) => r.release === 'released') ?? [];
+const readsItself = routes.some((r) => r.from === 'device');
+const otherApps = routes.flatMap((r) => (r.from === 'app' ? [r.through[0]] : []));
+```
+
+An absent `routes` means that nobody has recorded them yet, and an absent caution means that no source for one was recorded. A source that works with any sensor is not repeated at each one: Nightscout for all three apps, and xDrip4iOS for Trio. When a variant or a country overrides `compat` for an app, its entry replaces the whole entry, with the routes.
+
+`catalog/other-aid-apps.ts` names AID apps that are not matrix columns, with the pumps that their project says they run.
 
 ### Vendor-neutral extension slot
 
@@ -64,7 +88,7 @@ The shared catalog never sets `ext`; it stays neutral.
 
 The data is the project. PRs that add a device, fix a compatibility status, or add a country are very welcome.
 
-**Add or correct a device** — edit `catalog/pumps.ts` or `catalog/sensors.ts`. Give it a unique kebab-case `id`, fill in `compat` for each algorithm (omit an algorithm to mean "no"), and cite your sources with `sources: [{ label, url }]`. Use `variants` for sub-models that differ in specs or compatibility (sensor pairing, firmware, region).
+**Add or correct a device** — edit `catalog/pumps.ts` or `catalog/sensors.ts`. Give it a unique kebab-case `id`, fill in `compat` for each algorithm (omit an algorithm to mean "no"), and cite your sources with `sources: [{ label, url }]`. Add `routes` to say how each app gets the readings and whether a release has it. Use `variants` for sub-models that differ in specs or compatibility (sensor pairing, firmware, region).
 
 **Add an app or an account** — add it to `catalog/apps.ts` or `catalog/cloud-accounts.ts`, then refer to it by id from the device. `sources` is required on the entry and on the reference: the first says what the app is, the second says that it shows this sensor or gets data from this pump.
 

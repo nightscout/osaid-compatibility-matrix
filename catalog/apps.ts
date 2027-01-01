@@ -94,6 +94,34 @@ export const apps = [
 		sources: [EVERSENSE_COMPAT]
 	},
 	{
+		id: 'byoda',
+		name: 'Build Your Own Dexcom App (BYODA)',
+		maker: 'Patched build of the Dexcom app',
+		roles: ['sensor'],
+		platforms: ['Android'],
+		note: 'An old version of the app that cannot be updated. Not available for Dexcom ONE+ or Stelo.',
+		sources: [
+			{
+				label: 'AndroidAPS, Dexcom G7, BYODA',
+				url: 'https://github.com/openaps/AndroidAPSdocs/blob/78a7fa1ebd8a7d59d2871bf003a80447350b44b4/docs/EN/CompatibleCgms/DexcomG7.md'
+			}
+		]
+	},
+	{
+		id: 'esel',
+		name: 'ESEL',
+		maker: 'BernhardRo',
+		roles: ['sensor'],
+		platforms: ['Android'],
+		note: 'Gets the readings from the Eversense app or from a patched copy of it. It does not read the transmitter.',
+		sources: [
+			{
+				label: 'ESEL README',
+				url: 'https://github.com/BernhardRo/Esel/blob/059c4c57e6a1389a4180e60aa38485d3da2c744d/README.md'
+			}
+		]
+	},
+	{
 		id: 'juggluco',
 		name: 'Juggluco',
 		maker: 'Juggluco project',
