@@ -28,7 +28,7 @@ const XDRIP_EVERSENSE = {
 		{ label: 'AndroidAPS, Eversense', url: AAPS_EVERSENSE },
 		{
 			label: 'xDrip, the apps whose notifications it reads',
-			url: '`` https://github.com/NightscoutFoundation/xDrip/blob/c3c833a178e46cad3314f0af8088544e956bb124/app/src/main/java/com/eveningoutpost/dexdrip/services/UiBasedCollector.java' ``
+			url: 'https://github.com/NightscoutFoundation/xDrip/blob/c3c833a178e46cad3314f0af8088544e956bb124/app/src/main/java/com/eveningoutpost/dexdrip/services/UiBasedCollector.java'
 		}
 	]
 } as const satisfies DeviceApp;
