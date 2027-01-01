@@ -30,9 +30,62 @@ export type DeviceKind = 'pump' | 'sensor'; // extensible later: 'cannula' | 'in
 /** Support of one device (or rig) under one algorithm. */
 export type CompatStatus = 'yes' | 'partial' | 'planned' | 'no';
 
+/** What the maker's side loses when a route is in use. */
+export type CautionEffect =
+	/** The maker's app cannot use the sensor or pump at the same time, or at all. */
+	| 'maker-app'
+	/** The alarms of the maker's app do not reach the person. */
+	| 'maker-alarms'
+	/** The maker's follower app or cloud gets no readings. */
+	| 'maker-sharing';
+
+/** Something that stops or changes for the person when a route is in use. */
+export interface Caution {
+	affects: readonly CautionEffect[];
+	/** Neutral and short: what happens, not what to do about a dose. */
+	text: string;
+	sources: readonly Source[];
+}
+
+/** Where the AID app gets the readings from, or for a pump what it talks to. */
+export type RouteOrigin =
+	/** The AID app talks to the sensor, its transmitter or the pump itself. */
+	| { from: 'device' }
+	/**
+	 * Another app on the same phone runs the sensor. `through` lists the apps in
+	 * the order of the readings: the first one reads the sensor, the last one is
+	 * the one that the AID app gets the readings from or listens beside.
+	 */
+	| { from: 'app'; through: readonly [AppId, ...AppId[]] }
+	/** The readings come from a server, so this needs the internet. `through` names the app that fetches them, if one does. */
+	| { from: 'server'; server: ServerTypeId; through?: readonly [AppId, ...AppId[]] };
+
+/** Whether a route is in a release. Support that is only in development names its branch. */
+export type RouteRelease =
+	| {
+			release: 'released';
+			/** The first release that has it. Absent means not recorded here. */
+			since?: string;
+	  }
+	| { release: 'development'; build: { branch: string; version: string } };
+
+/** One way in which an AID app works with a device. */
+export type CompatRoute = RouteOrigin &
+	RouteRelease & {
+		/** The person has to change the code of the released AID app for this. No release has it as it is. */
+		customBuild?: boolean;
+		note?: string;
+		cautions?: readonly Caution[];
+		/** They say that this app works with this device in this way. */
+		sources: readonly Source[];
+	};
+
 /** A device's support under a single algorithm. */
 export interface CompatEntry {
+	/** Describes the released app only. Support that is only in development is 'planned' at most. */
 	status: CompatStatus;
+	/** Every recorded way to use the device, released or in development. Absent means not recorded here. */
+	routes?: readonly CompatRoute[];
 	/** Short, specific caveat, e.g. "Via xDrip+ with BLE streaming." */
 	note?: string;
 	/** Setup docs for this device by algorithm pairing. */
@@ -69,7 +122,7 @@ export interface ImageLicence {
 
 export type AppPlatform = 'iOS' | 'Android' | 'macOS' | 'Standalone display';
 
-/** 'sensor' reads a sensor or its pump, 'follower' reads a server, 'display' is a device of its own. */
+/** 'sensor' reads a sensor or its pump, or passes their readings on from another app, 'follower' reads a server, 'display' is a device of its own. */
 export type AppRole = 'sensor' | 'follower' | 'display';
 
 /** An app or a display that shows glucose. See catalog/apps.ts. */
@@ -112,6 +165,20 @@ export interface DeviceCloudAccount {
 	/** What sends the data, e.g. 'MiniMed Mobile app'. */
 	via: string;
 	note?: string;
+	sources: readonly Source[];
+}
+
+/**
+ * An AID app that is not a matrix column. It only names the pumps that it runs;
+ * a pump that is not in the list is not one that the source names.
+ * See catalog/other-aid-apps.ts.
+ */
+export interface OtherAidApp {
+	id: string;
+	name: string;
+	platform: Algorithm['platform'];
+	docs: string;
+	pumps: readonly { pump: DeviceRef; note?: string }[];
 	sources: readonly Source[];
 }
 

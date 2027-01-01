@@ -5,6 +5,7 @@ import { sensors } from './sensors';
 export { algorithms } from './algorithms';
 export { apps } from './apps';
 export { cloudAccounts } from './cloud-accounts';
+export { otherAidApps } from './other-aid-apps';
 export { pumps } from './pumps';
 export { sensors } from './sensors';
 export { serverTypes } from './servers';

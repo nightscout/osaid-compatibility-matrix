@@ -55,8 +55,8 @@ export const gb: Country = {
 		{ ref: 'dexcom-g6', availability: 'limited', availabilityNote: 'Being phased out in favour of the Dexcom G7; still used with the mylife Loop.', subsidy: ['nhs-cgm'] },
 		{ ref: 'dexcom-one-plus', availability: 'available', availabilityNote: 'The Dexcom ONE+, available on NHS prescription. Replaced the original Dexcom ONE, which was discontinued in 2025.', subsidy: ['nhs-cgm'] },
 		{ ref: 'libre2:eu', availability: 'limited', availabilityNote: 'The European build, which pairs directly. Largely superseded by the Libre 2 Plus.', subsidy: ['nhs-cgm'] },
-		{ ref: 'libre2-plus:eu', availability: 'available', availabilityNote: 'The European build, which pairs directly to the looping apps. Widely prescribed on the NHS.', subsidy: ['nhs-cgm'] },
-		{ ref: 'libre3-plus', availability: 'available', availabilityNote: 'Approved for use with the mylife Loop. Read into DIY systems via Juggluco.', subsidy: ['nhs-cgm'] },
+		{ ref: 'libre2-plus:eu', availability: 'available', availabilityNote: 'The European build, which pairs directly with Loop (Gen 1 sensors), Trio and xDrip+. Widely prescribed on the NHS.', subsidy: ['nhs-cgm'] },
+		{ ref: 'libre3-plus', availability: 'available', availabilityNote: 'Approved for use with the mylife Loop. Trio reads it directly, and AndroidAPS gets it through Juggluco.', subsidy: ['nhs-cgm'] },
 		{ ref: 'guardian-4', availability: 'available', availabilityNote: 'Used with the MiniMed 780G.', subsidy: ['nhs-cgm'] }
 	],
 

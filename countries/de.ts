@@ -56,8 +56,8 @@ export const de: Country = {
 		{ ref: 'dexcom-g6', availability: 'limited', availabilityNote: 'Being phased out in favour of the Dexcom G7; still used with the mylife Loop.', subsidy: ['gkv-cgm', 'pkv'] },
 		{ ref: 'dexcom-one-plus', availability: 'available', availabilityNote: 'Sold in Germany as the entry Dexcom sensor (Dexcom ONE+).', subsidy: ['gkv-cgm', 'pkv'] },
 		{ ref: 'libre2:eu', availability: 'limited', availabilityNote: 'The European build, which pairs directly. Largely superseded by the Libre 2 Plus.', subsidy: ['gkv-cgm', 'pkv'] },
-		{ ref: 'libre2-plus:eu', availability: 'available', availabilityNote: 'The European build, which pairs directly to the looping apps.', subsidy: ['gkv-cgm', 'pkv'] },
-		{ ref: 'libre3-plus', availability: 'available', availabilityNote: 'Approved for use with the mylife Loop. Read into DIY systems via Juggluco.', subsidy: ['gkv-cgm', 'pkv'] },
+		{ ref: 'libre2-plus:eu', availability: 'available', availabilityNote: 'The European build, which pairs directly with Loop (Gen 1 sensors), Trio and xDrip+.', subsidy: ['gkv-cgm', 'pkv'] },
+		{ ref: 'libre3-plus', availability: 'available', availabilityNote: 'Approved for use with the mylife Loop. Trio reads it directly, and AndroidAPS gets it through Juggluco.', subsidy: ['gkv-cgm', 'pkv'] },
 		{ ref: 'guardian-4', availability: 'available', availabilityNote: 'Used with the MiniMed 780G.', subsidy: ['gkv-cgm', 'pkv'] },
 		{ ref: 'eversense-365', availability: 'limited', availabilityNote: 'CE-marked in January 2026, with the German launch following the first European patients in Sweden. The sensor is inserted and removed by a trained health professional, so getting one depends on finding a certified clinic.' }
 	],
