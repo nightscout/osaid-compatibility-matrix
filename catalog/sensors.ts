@@ -790,7 +790,7 @@ export const sensors = [
 		compat: {
 			loop: { status: 'no', note: 'Closed system.', link: LOOP_CGM },
 			trio: { status: 'no', note: 'Closed system.', link: TRIO_CGM },
-			aaps: { status: 'no', note: 'AndroidAPS does not name this sensor in its list.', link: AAPS_CGM }
+			aaps: { status: 'no', note: 'The AndroidAPS list does not name this sensor. It has a general entry for Medtronic apps that show glucose in a notification (Notification Reader).', link: AAPS_CGM }
 		},
 		sources: [{ label: 'Medtronic Australia, NDSS', url: 'https://www.medtronic-diabetes.com.au/ndss' }]
 	},
@@ -817,7 +817,7 @@ export const sensors = [
 		compat: {
 			loop: { status: 'no', note: 'Closed system.', link: LOOP_CGM },
 			trio: { status: 'no', note: 'Closed system.', link: TRIO_CGM },
-			aaps: { status: 'no', note: 'AndroidAPS does not name this sensor in its list.', link: AAPS_CGM }
+			aaps: { status: 'no', note: 'The AndroidAPS list does not name this sensor. It has a general entry for Medtronic apps that show glucose in a notification (Notification Reader).', link: AAPS_CGM }
 		},
 		sources: [
 			{
@@ -865,9 +865,9 @@ export const sensors = [
 					{ from: 'app', through: ['eversense-e3-app', 'esel'], release: 'released', note: ESEL_NOTE, sources: [AAPS_EVERSENSE_SRC, ESEL_SRC] },
 					{
 						from: 'app',
-						through: ['esel'],
+						through: ['eversense-patched', 'esel'],
 						release: 'released',
-						note: 'With a patched copy of the Eversense app, which reads the transmitter. ESEL gets the readings from that copy. The source in AndroidAPS is MM640g.',
+						note: 'ESEL gets the readings from the patched app. The source in AndroidAPS is MM640g.',
 						sources: [AAPS_EVERSENSE_SRC, ESEL_PATCHED_SRC],
 						cautions: [
 							{

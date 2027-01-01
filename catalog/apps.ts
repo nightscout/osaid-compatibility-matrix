@@ -108,6 +108,24 @@ export const apps = [
 		]
 	},
 	{
+		id: 'eversense-patched',
+		name: 'Patched Eversense app',
+		maker: 'Patched build of the Eversense app',
+		roles: ['sensor'],
+		platforms: ['Android'],
+		note: 'Of the app before Eversense 365. It connects to the transmitter like the original app.',
+		sources: [
+			{
+				label: 'AndroidAPS, patched Eversense app',
+				url: 'https://github.com/openaps/AndroidAPSdocs/blob/78a7fa1ebd8a7d59d2871bf003a80447350b44b4/docs/EN/CompatibleCgms/Eversense.md'
+			},
+			{
+				label: 'ESEL, the patched app that it reads',
+				url: 'https://github.com/BernhardRo/Esel/blob/059c4c57e6a1389a4180e60aa38485d3da2c744d/app/src/main/java/esel/esel/esel/datareader/Datareader.java#L27-L28'
+			}
+		]
+	},
+	{
 		id: 'esel',
 		name: 'ESEL',
 		maker: 'BernhardRo',

@@ -55,10 +55,10 @@ A `CompatEntry` has a `status` and can have `routes`. Each route is one way to u
 - **`cautions`** say what stops when the route is in use, each with its source. `affects` is for a program: `'maker-app'` (the maker's app cannot use the sensor or pump at the same time, or at all), `'maker-alarms'` (its alarms do not reach the person), `'maker-sharing'` (its follower app or cloud gets no readings).
 - **`sources`** is required on a route and on a caution. Pin a source on GitHub to a commit.
 
-`status` describes the released app only. When support is only in development, it is `'planned'`, and the route says where it is. So a consumer that shows released support filters on `release === 'released'`:
+`status` describes the released app only. When support is only in development, it is `'planned'`, and the route says where it is. So a consumer that shows released support filters on `release === 'released'`, and leaves out `customBuild` if it does not want changed builds:
 
 ```ts
-const routes = sensor.compat.aaps?.routes?.filter((r) => r.release === 'released') ?? [];
+const routes = sensor.compat.aaps?.routes?.filter((r) => r.release === 'released' && !r.customBuild) ?? [];
 const readsItself = routes.some((r) => r.from === 'device');
 const otherApps = routes.flatMap((r) => (r.from === 'app' ? [r.through[0]] : []));
 ```
