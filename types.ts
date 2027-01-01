@@ -18,7 +18,7 @@
  * own per-device facts through the `Ext` type parameter and the `ext` slot,
  * without those facts leaking into the shared catalog. See view.ts.
  *
- * The id unions (`AlgorithmId`, `DeviceId`, `DeviceRef`) are derived from the
+ * The id unions (`AlgorithmId`, `DeviceId`, `DeviceRef`, `AppId` and so on) are derived from the
  * catalog data rather than declared here, so the type system mirrors the
  * catalog exactly and a typo'd reference fails the build.
  */
@@ -65,6 +65,56 @@ export interface ImageLicence {
 	source: string;
 }
 
+// Apps, servers and accounts (global)
+
+export type AppPlatform = 'iOS' | 'Android' | 'macOS' | 'Standalone display';
+
+/** 'sensor' reads a sensor or its pump, 'follower' reads a server, 'display' is a device of its own. */
+export type AppRole = 'sensor' | 'follower' | 'display';
+
+/** An app or a display that shows glucose. See catalog/apps.ts. */
+export interface App {
+	id: string; // narrowed to AppId once the catalog is declared
+	name: string;
+	maker: string;
+	roles: readonly AppRole[];
+	platforms: readonly AppPlatform[];
+	/** The servers it can read glucose from. Absent for an app that only reads a sensor. */
+	reads?: readonly ServerTypeId[];
+	note?: string;
+	sources: readonly Source[];
+}
+
+/** A kind of server that an app can read. See catalog/servers.ts. */
+export interface ServerType {
+	id: string; // narrowed to ServerTypeId once the catalog is declared
+	name: string;
+}
+
+/** An account that a pump maker's app reports to. See catalog/cloud-accounts.ts. */
+export interface CloudAccount {
+	id: string; // narrowed to CloudAccountId once the catalog is declared
+	name: string;
+	operator: string;
+	sources: readonly Source[];
+}
+
+/** An app that shows a sensor. The sources say that this app shows this sensor. */
+export interface DeviceApp {
+	app: AppId;
+	note?: string;
+	sources: readonly Source[];
+}
+
+/** An account that a pump reports to. The sources say that this pump reports to it. */
+export interface DeviceCloudAccount {
+	account: CloudAccountId;
+	/** What sends the data, e.g. 'MiniMed Mobile app'. */
+	via: string;
+	note?: string;
+	sources: readonly Source[];
+}
+
 // Catalog (global)
 
 /** An open-source automated-insulin-delivery system, a matrix column. */
@@ -90,6 +140,10 @@ export interface DeviceProfile<Ext = unknown> {
 	commercialAid?: string;
 	/** Sensor refs this profile integrates with (commercial AID). */
 	pairsWith?: readonly string[];
+	/** Sensors: the phone apps that show the readings. Absent means not known here, not that there is none. */
+	apps?: readonly DeviceApp[];
+	/** Pumps: the accounts the maker's app reports to. Absent means not known here, not that there is none. */
+	cloudAccounts?: readonly DeviceCloudAccount[];
 	blurb?: string;
 	note?: string;
 	/** Citations specific to this profile. */
@@ -134,6 +188,12 @@ export interface Device<Ext = unknown> extends DeviceProfile<Ext> {
 // Id unions, derived from the catalog data (see catalog/)
 
 export type AlgorithmId = (typeof import('./catalog/algorithms').algorithms)[number]['id'];
+
+export type AppId = (typeof import('./catalog/apps').apps)[number]['id'];
+
+export type ServerTypeId = (typeof import('./catalog/servers').serverTypes)[number]['id'];
+
+export type CloudAccountId = (typeof import('./catalog/cloud-accounts').cloudAccounts)[number]['id'];
 
 /** Every device id in the catalog. */
 export type DeviceId = (typeof import('./catalog/index').devices)[number]['id'];
@@ -225,6 +285,8 @@ export interface ResolvedDevice<Ext = unknown> {
 	compat: Compat;
 	commercialAid?: string;
 	pairsWith?: readonly string[];
+	apps?: readonly DeviceApp[];
+	cloudAccounts?: readonly DeviceCloudAccount[];
 	image?: string;
 	imageCredit?: string;
 	imageLicence?: ImageLicence;

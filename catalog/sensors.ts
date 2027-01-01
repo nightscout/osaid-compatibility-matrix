@@ -1,4 +1,4 @@
-import type { Device } from '../types';
+import type { Device, DeviceApp } from '../types';
 
 // Authoritative open-source project docs, reused as per-pairing citations.
 const LOOP_CGM = 'https://loopkit.github.io/loopdocs/build/cgm/';
@@ -9,6 +9,25 @@ const AAPS_G7 = 'https://androidaps.readthedocs.io/en/latest/CompatibleCgms/Dexc
 const AAPS_LIBRE2 = 'https://androidaps.readthedocs.io/en/latest/CompatibleCgms/Libre2.html';
 const AAPS_LIBRE3 = 'https://androidaps.readthedocs.io/en/latest/CompatibleCgms/Libre3.html';
 const AAPS_EVERSENSE = 'https://androidaps.readthedocs.io/en/latest/CompatibleCgms/Eversense.html';
+
+const XDRIP4IOS = { label: 'xDrip4iOS, compatible sensors', url: 'https://xdrip4ios.readthedocs.io/en/latest/' };
+const JUGGLUCO = { label: 'Juggluco', url: 'https://www.juggluco.nl/Juggluco/index.html' };
+const XDRIP_G7 = { label: 'xDrip, G7, ONE+ or Stelo', url: 'https://navid200.github.io/xDrip/docs/Dexcom/G7.html' };
+const LIBRE_APP_AU = { label: 'Abbott Australia, Libre app FAQ', url: 'https://www.freestylelibre.com.au/libre-app-faqs' };
+const EVERSENSE_COMPAT = { label: 'Eversense compatibility', url: 'https://global.eversensediabetes.com/compatibility/' };
+
+const LIBRE2_APPS = [
+	{ app: 'libre-app', sources: [LIBRE_APP_AU] },
+	{ app: 'xdrip4ios', note: 'A sensor from outside Europe has some limits.', sources: [XDRIP4IOS] },
+	{ app: 'juggluco', sources: [JUGGLUCO] }
+] as const satisfies readonly DeviceApp[];
+
+const LIBRE2_EU_APPS = [
+	{ app: 'libre-app', sources: [LIBRE_APP_AU] },
+	{ app: 'xdrip4ios', sources: [XDRIP4IOS] },
+	{ app: 'xdrip', sources: [{ label: 'AndroidAPS, FreeStyle Libre 2 and 2+', url: AAPS_LIBRE2 }] },
+	{ app: 'juggluco', sources: [JUGGLUCO] }
+] as const satisfies readonly DeviceApp[];
 
 /**
  * Global CGM catalog. As with pumps, open-source support is a software fact
@@ -34,6 +53,11 @@ export const sensors = [
 		blurb:
 			'A real-time continuous glucose monitor worn for up to 10 days that pairs a disposable sensor with a separate reusable Bluetooth transmitter. It is factory calibrated, warms up in 2 hours, and reports a glucose value every 5 minutes.',
 		specs: { Calibration: 'Factory', Wear: '10 days', Connectivity: 'Bluetooth LE', Warmup: '2 hours' },
+		apps: [
+			{ app: 'dexcom-g6-app', sources: [{ label: 'Dexcom G6 app compatibility', url: 'https://www.dexcom.com/en-us/compatibility/g6' }] },
+			{ app: 'xdrip4ios', sources: [XDRIP4IOS] },
+			{ app: 'xdrip', sources: [{ label: 'AndroidAPS, Dexcom G6', url: 'https://androidaps.readthedocs.io/en/latest/CompatibleCgms/DexcomG6.html' }] }
+		],
 		compat: {
 			loop: { status: 'yes', note: 'Native, reads the transmitter directly.', link: LOOP_CGM },
 			trio: { status: 'yes', note: 'Native, enter the transmitter ID.', link: TRIO_CGM },
@@ -53,6 +77,12 @@ export const sensors = [
 		blurb:
 			'A real-time continuous glucose monitor with a single-piece disposable sensor and integrated transmitter, worn for up to 10 days. It is factory calibrated, warms up in 30 minutes, and reports a glucose value every 5 minutes over Bluetooth.',
 		specs: { Calibration: 'Factory', Wear: '10 days', Connectivity: 'Bluetooth LE', Warmup: '30 minutes' },
+		apps: [
+			{ app: 'dexcom-g7-app', sources: [{ label: 'Dexcom G7 app compatibility', url: 'https://www.dexcom.com/en-us/compatibility/g7' }] },
+			{ app: 'xdrip4ios', sources: [XDRIP4IOS] },
+			{ app: 'xdrip', sources: [XDRIP_G7] },
+			{ app: 'juggluco', sources: [JUGGLUCO] }
+		],
 		compat: {
 			loop: { status: 'yes', note: 'Native, reads from the Dexcom G7 app on the same phone.', link: LOOP_CGM_FAQ },
 			trio: { status: 'yes', note: 'Native, reads from the Dexcom G7 app on the same phone.', link: TRIO_CGM },
@@ -72,6 +102,12 @@ export const sensors = [
 		blurb:
 			'A real-time continuous glucose monitor with a single-piece disposable sensor and integrated transmitter, worn for up to 10 days. It is factory calibrated, warms up in 30 minutes, and streams readings every 5 minutes over Bluetooth.',
 		specs: { Calibration: 'Factory', Wear: '10 days', Connectivity: 'Bluetooth LE', Warmup: '30 minutes' },
+		apps: [
+			{ app: 'dexcom-one-plus-app', sources: [{ label: 'Dexcom ONE+ app compatibility', url: 'https://www.dexcom.com/en-gb/compatibility/d1g7' }] },
+			{ app: 'xdrip4ios', sources: [XDRIP4IOS] },
+			{ app: 'xdrip', sources: [XDRIP_G7] },
+			{ app: 'juggluco', sources: [JUGGLUCO] }
+		],
 		compat: {
 			loop: { status: 'yes', note: 'Handled like a Dexcom G7 class sensor.', link: LOOP_CGM },
 			trio: { status: 'yes', note: 'Reads from the Dexcom ONE app on the same phone.', link: TRIO_CGM },
@@ -90,6 +126,7 @@ export const sensors = [
 		imageCredit: 'Image © Abbott (freestyle.abbott)',
 		blurb:
 			'A factory-calibrated glucose sensor worn on the upper arm for 14 days. It streams readings over Bluetooth Low Energy with optional high and low alarms, warms up in 60 minutes, and can also be read by NFC scan.',
+		apps: LIBRE2_APPS,
 		specs: { Calibration: 'Factory', Wear: '14 days', Connectivity: 'Bluetooth LE + NFC', Warmup: '60 minutes' },
 		// Family default = the non-European build. The European build is a variant below.
 		compat: {
@@ -101,6 +138,7 @@ export const sensors = [
 			{
 				id: 'eu',
 				name: 'European build',
+				apps: LIBRE2_EU_APPS,
 				compat: {
 					loop: { status: 'yes', note: 'Via the built-in LibreTransmitter.', link: LOOP_CGM },
 					trio: { status: 'yes', note: 'Via Libre 2 Direct pairing.', link: TRIO_CGM },
@@ -122,6 +160,7 @@ export const sensors = [
 		imageCredit: 'Image © Abbott (freestyle.abbott)',
 		blurb:
 			'A factory-calibrated glucose sensor worn on the upper arm for 15 days. It streams a reading each minute over Bluetooth Low Energy with optional high and low alarms, warms up in 60 minutes, and can also be read by NFC scan.',
+		apps: LIBRE2_APPS,
 		specs: { Calibration: 'Factory', Wear: '15 days', Connectivity: 'Bluetooth LE + NFC', Warmup: '60 minutes' },
 		compat: {
 			loop: { status: 'no', note: 'Direct pairing is for the European build only.', link: LOOP_CGM },
@@ -132,6 +171,7 @@ export const sensors = [
 			{
 				id: 'eu',
 				name: 'European build',
+				apps: LIBRE2_EU_APPS,
 				compat: {
 					loop: { status: 'yes', note: 'Via LibreTransmitter, Loop 3.4.3 and later.', link: LOOP_CGM },
 					trio: { status: 'yes', note: 'Via Libre 2 Direct pairing.', link: TRIO_CGM },
@@ -153,6 +193,11 @@ export const sensors = [
 		blurb:
 			'A factory-calibrated, single-piece glucose sensor worn on the upper arm for 15 days. It streams a reading each minute over Bluetooth Low Energy, warms up in 60 minutes, and needs no fingerstick or code entry.',
 		specs: { Calibration: 'Factory', Wear: '15 days', Connectivity: 'Bluetooth LE', Warmup: '60 minutes' },
+		apps: [
+			{ app: 'libre-app', sources: [LIBRE_APP_AU] },
+			{ app: 'xdrip4ios', sources: [XDRIP4IOS] },
+			{ app: 'juggluco', sources: [JUGGLUCO] }
+		],
 		compat: {
 			loop: { status: 'partial', note: 'Through LibreLinkUp, no on-phone direct route.', link: LOOP_CGM_FAQ },
 			trio: { status: 'partial', note: 'Through LibreLinkUp, needs a constant internet connection.', link: TRIO_CGM },
@@ -173,6 +218,16 @@ export const sensors = [
 		blurb:
 			'A real-time continuous glucose monitor worn for 7 days that pairs a disposable sensor with a reusable Bluetooth transmitter. It is factory calibrated, warms up in 2 hours, and reports readings every 5 minutes to the MiniMed 780G.',
 		specs: { Calibration: 'Factory', Wear: '7 days', Connectivity: 'Bluetooth LE', Warmup: '2 hours' },
+		apps: [
+			{
+				app: 'minimed-mobile',
+				note: 'Shows what the pump receives. It does not read the sensor.',
+				sources: [
+					{ label: 'MiniMed 780G user guide', url: 'https://www.minimed.com/content/dam/documents/user-guides/us/en-us/minimed-780g-system-user-guide.pdf' },
+					{ label: 'MiniMed Mobile app', url: 'https://www.minimed.com/en-us/support/product-support/780g/minimed-mobile-app' }
+				]
+			}
+		],
 		compat: {
 			loop: { status: 'no', note: 'Closed system.', link: LOOP_CGM },
 			trio: { status: 'no', note: 'Closed system.', link: TRIO_CGM },
@@ -190,6 +245,16 @@ export const sensors = [
 		blurb:
 			'A real-time, disposable all-in-one continuous glucose monitor worn for 7 days. It is factory calibrated, warms up in 2 hours, uses a two-step insertion, and reports readings every 5 minutes to the MiniMed 780G.',
 		specs: { Calibration: 'Factory', Wear: '7 days', Connectivity: 'Bluetooth LE', Warmup: '2 hours' },
+		apps: [
+			{
+				app: 'minimed-mobile',
+				note: 'Shows what the pump receives. It does not read the sensor.',
+				sources: [
+					{ label: 'MiniMed 780G with Simplera Sync user guide', url: 'https://www.minimed.com/content/dam/documents/en-us/minimed-780g-simplera-sync.pdf' },
+					{ label: 'MiniMed Mobile app', url: 'https://www.minimed.com/en-us/support/product-support/780g/minimed-mobile-app' }
+				]
+			}
+		],
 		compat: {
 			loop: { status: 'no', note: 'Closed system.', link: LOOP_CGM },
 			trio: { status: 'no', note: 'Closed system.', link: TRIO_CGM },
@@ -210,6 +275,7 @@ export const sensors = [
 		blurb:
 			'An implanted continuous glucose monitor. A trained health professional inserts the sensor under the skin of the upper arm for up to 180 days, and a removable rechargeable smart transmitter worn over it reports a glucose value every 5 minutes over Bluetooth and vibrates on the body for alerts.',
 		specs: { Calibration: 'Daily fingerstick (twice daily for the first 21 days)', Wear: '180 days', Connectivity: 'Bluetooth LE', Warmup: '24 hours' },
+		apps: [{ app: 'eversense-e3-app', sources: [EVERSENSE_COMPAT] }],
 		compat: {
 			loop: { status: 'yes', note: 'Native, reads the smart transmitter. Loop 3.14.2 and later.', link: LOOP_CGM },
 			trio: { status: 'partial', note: 'Open beta, on the dev branch only.', link: TRIO_CGM },
@@ -228,6 +294,7 @@ export const sensors = [
 		blurb:
 			'An implanted continuous glucose monitor worn for a full year. A trained health professional inserts the sensor under the skin of the upper arm, and a removable rechargeable smart transmitter worn over it reports a glucose value every 5 minutes over Bluetooth and vibrates on the body for alerts. After the first 13 days it needs one fingerstick calibration a week.',
 		specs: { Calibration: 'Weekly fingerstick (daily for the first 13 days)', Wear: '365 days', Connectivity: 'Bluetooth LE', Warmup: '24 hours' },
+		apps: [{ app: 'eversense-365-app', sources: [EVERSENSE_COMPAT] }],
 		compat: {
 			loop: { status: 'yes', note: 'Native, reads the smart transmitter. Loop 3.14.2 and later.', link: LOOP_CGM },
 			trio: { status: 'partial', note: 'Open beta, on the dev branch only.', link: TRIO_CGM },

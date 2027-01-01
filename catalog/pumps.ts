@@ -14,6 +14,11 @@ const AAPS_EROS = 'https://androidaps.readthedocs.io/en/latest/CompatiblePumps/O
 const AAPS_FUTURE =
 	'https://androidaps.readthedocs.io/en/latest/Getting-Started/Future-possible-Pump-Drivers.html';
 
+const MYLIFE_CLOUD_END = {
+	label: 'mylife Cloud phase-out',
+	url: 'https://www.mylife-diabetescare.com/en/products/therapy-management/mylife-digital/mylife-cloud-phase-out'
+};
+
 /**
  * Global pump catalog. Compatibility here is the open-source software fact
  * (does Loop, Trio or AndroidAPS have a driver), independent of country.
@@ -36,6 +41,17 @@ export const pumps = [
 		blurb:
 			'A tubeless patch pump that holds up to 200 units of U-100 insulin per pod and delivers for up to 72 hours, plus an 8-hour grace period. It is controlled over Bluetooth Low Energy by its Personal Diabetes Manager (PDM); an open-source app stands in for the PDM.',
 		specs: { Connectivity: 'Bluetooth LE', Controller: 'PDM (replaced by the loop app)', Reservoir: '200 U', Format: 'Tubeless patch', Wear: '72 h + 8 h grace' },
+		cloudAccounts: [
+			{
+				account: 'glooko',
+				via: 'Omnipod DASH PDM',
+				note: 'The upload comes from the PDM. It is automatic after the person turns on automatic upload.',
+				sources: [
+					{ label: 'Insulet, Glooko', url: 'https://www.omnipod.com/current-podders/apps-software/glooko' },
+					{ label: 'Insulet, DASH automatic uploads', url: 'https://www.omnipod.com/sites/default/files/2021-08/Patient-DASH-Auto-Upload-Guide_0.pdf' }
+				]
+			}
+		],
 		compat: {
 			loop: { status: 'yes', note: 'Native driver over Bluetooth, no bridge needed.', link: LOOP_OMNIPOD },
 			trio: { status: 'yes', note: 'Native driver over Bluetooth, no bridge needed.', link: `${TRIO_PUMP}#omnipod-dash` },
@@ -90,6 +106,14 @@ export const pumps = [
 			'A tubeless patch pump that holds 85 to 200 units of U-100 insulin per pod and runs an on-pod automated insulin delivery algorithm using readings from an integrated CGM.',
 		specs: { Connectivity: 'Bluetooth LE', Reservoir: '85 to 200 U', Format: 'Tubeless patch', Wear: '72 h + 8 h grace' },
 		commercialAid: 'SmartAdjust',
+		cloudAccounts: [
+			{
+				account: 'glooko',
+				via: 'Omnipod 5 Controller',
+				note: 'Only after the person links their Omnipod account to their Glooko account.',
+				sources: [{ label: 'Insulet, Omnipod 5 data management', url: 'https://www.omnipod.com/en-gb/current-podders/resources/omnipod-5/faqs/data-management' }]
+			}
+		],
 		compat: {
 			loop: { status: 'yes', link: OMNIPOD_FIVE_OSS },
 			trio: { status: 'yes', link: OMNIPOD_FIVE_OSS },
@@ -316,6 +340,9 @@ export const pumps = [
 			'Water resistance': 'IPX7 · 1 m, 30 min',
 			Charging: 'Rechargeable (USB)'
 		},
+		cloudAccounts: [
+			{ account: 'tandem-source', via: 'Tandem t:slim mobile app', sources: [{ label: 'Tandem mobile apps', url: 'https://www.tandemdiabetes.com/products/software-apps/mobile-apps' }] }
+		],
 		compat: {
 			loop: { status: 'no', note: 'Firmware locked, no DIY driver.' },
 			trio: { status: 'no', note: 'Firmware locked, no DIY driver.' },
@@ -361,6 +388,9 @@ export const pumps = [
 		specs: { Connectivity: 'Bluetooth LE', Reservoir: '200 U', Format: 'Tubed (miniature)' },
 		commercialAid: 'Control-IQ+',
 		pairsWith: ['dexcom-g6', 'dexcom-g7'],
+		cloudAccounts: [
+			{ account: 'tandem-source', via: 'Tandem Mobi mobile app', sources: [{ label: 'Tandem mobile apps', url: 'https://www.tandemdiabetes.com/products/software-apps/mobile-apps' }] }
+		],
 		compat: {
 			loop: { status: 'no', note: 'No Loop driver.' },
 			trio: { status: 'planned', note: 'In early development, not released.', link: `${TRIO_PUMP}#tandem-mobi` },
@@ -393,6 +423,15 @@ export const pumps = [
 		specs: { Connectivity: 'Proprietary RF + Bluetooth', Reservoir: '300 U', Format: 'Tubed' },
 		commercialAid: 'SmartGuard',
 		pairsWith: ['guardian-4', 'simplera-sync'],
+		cloudAccounts: [
+			{
+				account: 'carelink',
+				via: 'MiniMed Mobile app',
+				sources: [
+					{ label: 'MiniMed Mobile app user guide', url: 'https://www.minimed.com/content/dam/documents/en-us/MiniMed-Mobile-App-User-Guide.pdf' }
+				]
+			}
+		],
 		compat: {
 			loop: { status: 'no', note: 'Closed system, no DIY driver.', link: LOOP_PUMP },
 			trio: { status: 'no', note: 'Closed system, no DIY driver.', link: TRIO_PUMP },
@@ -426,6 +465,18 @@ export const pumps = [
 		},
 		commercialAid: 'CamAPS FX',
 		pairsWith: ['dexcom-g6', 'libre3-plus'],
+		cloudAccounts: [
+			{ account: 'glooko', via: 'mylife CamAPS FX app', sources: [MYLIFE_CLOUD_END] },
+			{
+				account: 'mylife-cloud',
+				via: 'mylife CamAPS FX app or mylife App',
+				note: 'Ends on 31 December 2026 in Australia. The maker calls the end "soon" on its international site and moves people to Glooko.',
+				sources: [
+					MYLIFE_CLOUD_END,
+					{ label: 'mylife Cloud phase-out (AU)', url: 'https://www.mylife-diabetescare.com/en-AU/products/therapy-management/mylife-digital/mylife-cloud-phase-out' }
+				]
+			}
+		],
 		compat: {
 			loop: { status: 'no', note: 'No Loop driver.' },
 			trio: { status: 'no', note: 'No Trio driver.' },
@@ -454,6 +505,13 @@ export const pumps = [
 			'Water resistance': 'IP28 · 2.5 m, 60 min'
 		},
 		commercialAid: 'TouchCare',
+		cloudAccounts: [
+			{
+				account: 'medtrum-easyview',
+				via: 'EasyTouch app',
+				sources: [{ label: 'Medtrum apps', url: 'https://www.medtrum.com/supports/application' }]
+			}
+		],
 		compat: {
 			loop: { status: 'no', note: 'No Loop driver.' },
 			trio: { status: 'yes', note: 'Supported in Trio 0.7 and later over Bluetooth, both the 200 U and 300 U versions.', link: `${TRIO_PUMP}#medtrum-nano` },
@@ -535,6 +593,14 @@ export const pumps = [
 		},
 		commercialAid: 'twiist Loop',
 		pairsWith: ['libre3-plus', 'eversense-365'],
+		cloudAccounts: [
+			{
+				account: 'tidepool',
+				via: 'twiist App',
+				note: 'Through the person\'s My twiist Portal account.',
+				sources: [{ label: 'twiist FAQ', url: 'https://www.twiist.com/faq' }]
+			}
+		],
 		compat: {
 			loop: { status: 'no', note: 'No DIY driver. The pump runs its own commercial build of the Loop algorithm.' },
 			trio: { status: 'no', note: 'No Trio driver.' },

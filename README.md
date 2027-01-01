@@ -17,6 +17,9 @@ Two layers, deliberately separated:
 catalog/algorithms.ts   the matrix columns (Loop, Trio, AndroidAPS)
 catalog/pumps.ts        global pump catalog
 catalog/sensors.ts      global CGM catalog
+catalog/apps.ts         apps and displays that show glucose, and the servers they read
+catalog/servers.ts      the kinds of server an app can read
+catalog/cloud-accounts.ts  the accounts a pump maker's app reports to
 countries/au.ts …       per-country overlays
 groups.ts               global community groups
 rig.ts                  combine a pump + sensor into one status (the weaker of the two)
@@ -30,10 +33,15 @@ The id unions are computed from the catalog with `as const satisfies`, so the ty
 
 - `AlgorithmId` is exactly the ids in `catalog/algorithms.ts`.
 - `DeviceId` is exactly the ids in the pump + sensor catalogs.
+- `AppId`, `ServerTypeId` and `CloudAccountId` are exactly the ids in `catalog/apps.ts`, `catalog/servers.ts` and `catalog/cloud-accounts.ts`.
 - `Compat` is keyed by `AlgorithmId`, so a typo'd algorithm key is a **compile error**.
 - A country listing `ref` is typed `DeviceId | \`${DeviceId}:${variant}\``, so a reference to a device that doesn't exist won't compile.
 
-A `Device` and its `Variant`s share one base, `DeviceProfile` — the overridable facts (`specs`, `compat`, `commercialAid`, `pairsWith`, `blurb`, `sources`). A variant is a partial override of its parent over exactly those fields; the assembler merges variant over device over country, field by field.
+A `Device` and its `Variant`s share one base, `DeviceProfile` — the overridable facts (`specs`, `compat`, `commercialAid`, `pairsWith`, `apps`, `cloudAccounts`, `blurb`, `sources`). A variant is a partial override of its parent over exactly those fields; the assembler merges variant over device over country, field by field.
+
+### Apps and accounts
+
+A sensor lists the phone apps that show its readings in `apps`, and a pump lists the accounts that its maker's app reports to in `cloudAccounts`. An app states its platforms and the servers it can read once, in `catalog/apps.ts`. An absent field, or an app that is not in the list, means that nobody has added a source yet. It does not mean that there is none.
 
 ### Vendor-neutral extension slot
 
@@ -57,6 +65,8 @@ The shared catalog never sets `ext`; it stays neutral.
 The data is the project. PRs that add a device, fix a compatibility status, or add a country are very welcome.
 
 **Add or correct a device** — edit `catalog/pumps.ts` or `catalog/sensors.ts`. Give it a unique kebab-case `id`, fill in `compat` for each algorithm (omit an algorithm to mean "no"), and cite your sources with `sources: [{ label, url }]`. Use `variants` for sub-models that differ in specs or compatibility (sensor pairing, firmware, region).
+
+**Add an app or an account** — add it to `catalog/apps.ts` or `catalog/cloud-accounts.ts`, then refer to it by id from the device. `sources` is required on the entry and on the reference: the first says what the app is, the second says that it shows this sensor or gets data from this pump.
 
 **Add a country** — copy `countries/au.ts`, reference catalog devices by `ref` (`'omnipod-5'` or `'omnipod-5:g7'`), and register it in `countries/index.ts`. Compatibility is inherited from the catalog; the overlay only carries local availability, funding, official stance and community.
 
